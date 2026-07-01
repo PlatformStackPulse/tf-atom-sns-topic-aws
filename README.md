@@ -3,9 +3,36 @@
 [![CI](https://github.com/PlatformStackPulse/tf-atom-sns-topic-aws/actions/workflows/ci.yml/badge.svg)](https://github.com/PlatformStackPulse/tf-atom-sns-topic-aws/actions/workflows/ci.yml)
 ![Terraform](https://img.shields.io/badge/terraform-%3E%3D1.6.0-blueviolet)
 
-## Purpose
+Terraform atom that provisions an AWS SNS topic for pub/sub notifications, with tf-label naming/tagging.
 
-Terraform atom: AWS SNS Topic - creates a pub/sub notification topic.
+## Features
+
+- Creates an `aws_sns_topic` named from the tf-label `id` (namespace/stage/name).
+- Optional **FIFO topic** support (`fifo_topic = true` appends the required `.fifo` suffix to the name).
+- Optional **server-side encryption** via a KMS key (`kms_master_key_id`).
+- Optional **display name** for SMS subscriptions (`display_name`).
+- Standard tf-label context: consistent naming, tagging, and an `enabled` switch to conditionally create (or skip) all resources.
+
+## Usage
+
+```hcl
+module "sns_topic" {
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-sns-topic-aws.git?ref=v1.0.0"
+
+  namespace = "eg"
+  stage     = "prod"
+  name      = "alerts"
+
+  # Optional
+  fifo_topic        = false
+  kms_master_key_id = "alias/aws/sns"
+  display_name      = "Platform Alerts"
+
+  tags = {
+    Team = "platform"
+  }
+}
+```
 
 ## Module Documentation
 
@@ -69,3 +96,11 @@ Terraform atom: AWS SNS Topic - creates a pub/sub notification topic.
 | <a name="output_id"></a> [id](#output\_id) | ARN of the SNS topic |
 | <a name="output_name"></a> [name](#output\_name) | Name of the SNS topic |
 <!-- END_TF_DOCS -->
+
+## Tests
+
+Plan-only unit tests using a mocked AWS provider (no real AWS credentials required):
+
+```bash
+terraform init -backend=false && terraform test -test-directory=tests/unit
+```
