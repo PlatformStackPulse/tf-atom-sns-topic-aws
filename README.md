@@ -23,7 +23,7 @@ Terraform atom that provisions an AWS SNS topic for pub/sub notifications, with 
 
 ```hcl
 module "sns_topic" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-sns-topic-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-sns-topic-aws.git?ref=v1.1.0"
 
   namespace = "eg"
   stage     = "prod"
